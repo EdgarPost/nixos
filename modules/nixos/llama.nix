@@ -2,7 +2,39 @@
 
 let
   modelDir = "/var/lib/llama-models";
-  llama-cpp = pkgs.llama-cpp.override { vulkanSupport = true; };
+  # Qwen4 needs upstream llama.cpp >= b12973 (PR ggml-org/llama.cpp#33626);
+  # nixpkgs pins 0.9.0/b12110 and even nixpkgs master only has 1.1.1/b12977.
+  # b13009 additionally carries the qwen4exp MTP fixes (#33702, #33778):
+  # without them the draft head gets the wrong hidden width, so
+  # --spec-type draft-mtp drafts junk and costs more than it saves.
+  # npmRoot/npmDepsHash track nixpkgs master's 1.1.1 — the ui/apps/chat
+  # lock file is byte-identical at b13009. doCheck off: nixpkgs' 0.9.0
+  # checkFlags predate the 1.1.x tests (test-kv-cache-scales, test-mtmd-impl).
+  llama-cpp = (pkgs.llama-cpp.override { vulkanSupport = true; }).overrideAttrs (old: {
+    version = "b13009";
+    # nixpkgs hardcodes LLAMA_BUILD_NUMBER/COMMIT in a let binding, so without
+    # this the binary reports build 12110 and /props lies about the pin.
+    # The web UI bundle keeps the stale number (cosmetic, unused here).
+    cmakeFlags = map (
+      f:
+      if f == "-DLLAMA_BUILD_NUMBER:STRING=12110" then
+        "-DLLAMA_BUILD_NUMBER:STRING=13009"
+      else if f == "-DLLAMA_BUILD_COMMIT:STRING=cd959ba" then
+        "-DLLAMA_BUILD_COMMIT:STRING=04b24aa"
+      else
+        f
+    ) old.cmakeFlags;
+    src = pkgs.fetchFromGitHub {
+      owner = "ggml-org";
+      repo = "llama.cpp";
+      # tag b13009 (2026-12-05)
+      rev = "04b24aa534b51bb268162bf5e80bc9c81a3a5dbe";
+      hash = "sha256-1Ppg05f6r9R+ax/sx6H6tvidcWpmPcaN8R2NO2oxylk=";
+    };
+    npmRoot = "ui/apps/chat";
+    npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
+    doCheck = false;
+  });
 
   mkLlamaService =
     {
@@ -11,6 +43,9 @@ let
       # "MTP/mtp-Qwen3.8-27B-Q4_0.gguf"). Passed via -md; the unit also
       # requires the draft to exist before starting.
       draftModel ? null,
+      # Extra GGUF files the model is split across (e.g. the Qwen4 engram
+      # shard, which is a separate split file: the load fails without it).
+      extraFiles ? [ ],
       # KV cache quant. q8_0 = default (quality, what both instances
       # historically used). q4_0/q4_1 = ~1.8× smaller KV -> less UMA
       # bandwidth per attention step, so faster decode at LONG contexts
@@ -70,7 +105,6 @@ let
             cacheTypeK
             "--cache-type-v"
             cacheTypeV
-            "--swa-full"
             "--keep"
             "1024"
           ]
@@ -145,28 +179,32 @@ let
       unitConfig.ConditionPathExists = [
         "${modelDir}/${model}"
       ]
-      ++ (if draftModel != null then [ "${modelDir}/${draftModel}" ] else [ ]);
+      ++ (if draftModel != null then [ "${modelDir}/${draftModel}" ] else [ ])
+      ++ map (f: "${modelDir}/${f}") extraFiles;
     };
 
   llama-download-models = pkgs.writeShellScriptBin "llama-download-models" ''
     set -euo pipefail
     HF="${pkgs.python3Packages.huggingface-hub}/bin/hf"
 
+    # HF_HUB_ENABLE_HF_TRANSFER is deprecated in hub v2 (hf_transfer is no
+    # longer used); Xet high-performance transfer is the current switch.
     run() {
-      sudo -u llama env HF_HUB_ENABLE_HF_TRANSFER=1 "$@"
+      sudo -u llama env HF_XET_HIGH_PERFORMANCE=1 "$@"
     }
 
-    # NOTE: the MTP repo files are named WITHOUT "MTP" in the filename.
-    # Use exact filenames per download; never glob+rename across models
+    # NOTE: use exact filenames per download; never glob+rename across models
     # (a previous glob-based "normalise" loop overwrote the MoE file with
     #  the 27B file, so the fast instance silently served the dense model).
-    echo "Downloading Qwen3.6-35B-A3B MTP-GGUF UD-Q4_K_XL (~22.9GB)..."
-    run $HF download unsloth/Qwen3.6-35B-A3B-MTP-GGUF \
-      --include "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf" \
+    # The "UD-Q4_K_XL/*" include gets both split shards: weights+MTP and the
+    # engram table, which stays on SSD and is gathered lazily at runtime.
+    echo "Downloading Qwen4-35B-A3B UD-Q4_K_XL (~33.8GB: 23.0GB weights + 10.7GB engram)..."
+    run $HF download unsloth/Qwen4-35B-A3B-GGUF \
+      --include "UD-Q4_K_XL/*" \
       --local-dir ${modelDir}
 
     echo "Done! Start service:"
-    echo "  sudo systemctl start llama-qwen3_6-35b-a3b"
+    echo "  sudo systemctl start llama-qwen4-35b-a3b"
   '';
 in
 {
@@ -187,36 +225,57 @@ in
   # NO MLOCK: with -ngl 99 weights live in Vulkan device memory (UMA/GTT),
   # not the process mapping — VmLck stays 0 kB, so --load-mode mlock is a
   # no-op on this build and was removed (verified empirically).
-  systemd.services.llama-qwen3_6-35b-a3b = mkLlamaService {
-    # Real HF filename in unsloth/Qwen3.6-35B-A3B-MTP-GGUF (no "MTP" in the name).
-    model = "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf";
-    alias = "qwen3.6-35b-a3b";
+  systemd.services.llama-qwen4-35b-a3b = mkLlamaService {
+    # Split GGUF: 00001 = MoE weights + embedded MTP head, 00002 = engram
+    # (PLE n-gram table). llama.cpp finds the shard sibling on its own; the
+    # unit only needs both paths to exist.
+    model = "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+    extraFiles = [ "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf" ];
+    alias = "qwen4-35b-a3b";
     port = 8001;
-    # Sweet spot: 256K ctx measurably costs prompt-processing speed on Strix
-    # Halo (~68% of 4K-ctx pp speed is retained at 64K; more at 128K).
+    # Native 1M. Kept at the 128K that measured as the pp-speed sweet spot on
+    # the previous arch: Qwen4 caches KV for only its ~10 full-attention layers
+    # of 41 (~5 KB/token at q8_0), so more context costs prompt processing
+    # only, not memory. Raise to 262144 once pp throughput is measured.
     ctxSize = 131072;
+    # Unsloth non-thinking defaults. llama-server has a single global sampler
+    # set; a request that opts into thinking should override temp/top_p/min_p
+    # (and presence_penalty) in the API call.
     temperature = 0.7;
     topP = 0.8;
     topK = 20;
     minP = 0.0;
-    presencePenalty = 1.0;
+    presencePenalty = 1.5;
     reasoning = "off";
-    # Speed instance: q4_0 KV cache (~1.8× smaller -> faster attention at
-    # long contexts, equal at short; tiny quality cost on the 16 attention
-    # layers) + ubatch 2048 for prompt-processing throughput.
-    cacheTypeK = "q4_0";
-    cacheTypeV = "q4_0";
+    # KV cache left at the q8_0 default: q4_0 KV is unproven on the Qwen4
+    # hybrid + QSA-indexer memory (the old delta-net instance could use it).
     extraFlags = [
       "--spec-type"
       "draft-mtp"
       "--spec-draft-n-max"
       "2"
+      # A new client session sends the same ~25K system prompt as the last one
+      # but a different header (session id), so the cached prefix diverges in
+      # the first few tokens and the whole prompt is re-prefilled (~26 s at 975
+      # t/s). KV shifting reuses the still-identical chunks instead. Revert to
+      # the default (0, off) if this turns out to cost more than it saves.
+      "--cache-reuse"
+      "256"
+      # Engram: mmap + lazy gather keeps the 10.7GB table off the GTT budget
+      # (62GB, shared with the display); -ot pins it to host RAM instead of
+      # letting the loader place it on the device.
+      "--load-mode"
+      "mmap"
+      "--lazy-mode"
+      "on"
+      "-ot"
+      "per_layer_token_embd=CPU"
       "--ubatch-size"
       "2048"
       "--poll"
       "100"
     ];
-    description = "llama.cpp - Qwen3.6-35B-A3B (MoE, fast)";
+    description = "llama.cpp - Qwen4-35B-A3B (MoE, fast)";
   };
 
   users.users.llama = {

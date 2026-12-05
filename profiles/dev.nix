@@ -112,11 +112,11 @@ in
   home.file.".pi/agent/models.json".text = builtins.toJSON {
     providers = {
       # Local llama.cpp router on the desktop; the dummy key satisfies Pi.
-      local-qwen36 = {
+      local-qwen4 = {
         baseUrl = "http://edgar-framework-desktop:8001/v1";
         api = "openai-completions";
         apiKey = "ollama";
-        models = [ { id = "local/qwen3.6-35b-a3b"; } ];
+        models = [ { id = "local/qwen4-35b-a3b"; } ];
       };
 
       greenpt = {
