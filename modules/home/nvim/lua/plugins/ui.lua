@@ -22,8 +22,10 @@ return {
 			opts.scroll = { enabled = false }
 			opts.picker = {
 				sources = {
-					files = { hidden = true, cwd = vim.uv.cwd() },
-					grep = { hidden = true, cwd = vim.uv.cwd() },
+					-- ignored = true lifts .gitignore, so gitignored dotfiles (.env, .claude/) are pickable
+					-- node_modules is excluded by hand: --no-ignore would otherwise walk it on every grep
+					files = { hidden = true, ignored = true, exclude = { "node_modules" }, cwd = vim.uv.cwd() },
+					grep = { hidden = true, ignored = true, exclude = { "node_modules" }, cwd = vim.uv.cwd() },
 				},
 			}
 			opts.dashboard = {
