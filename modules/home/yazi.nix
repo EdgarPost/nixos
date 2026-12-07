@@ -34,7 +34,8 @@
     shellWrapperName = "y";        # New default (was "yy" before 26.05)
 
     settings = {
-      manager = {
+      # yazi >= 25.5.28 renamed [manager] to [mgr]; the old name is silently ignored
+      mgr = {
         show_hidden = true;      # Show dotfiles by default
         sort_by = "natural";     # Natural sort (file1, file2, file10)
         sort_dir_first = true;   # Directories before files
@@ -48,7 +49,7 @@
     # prepend_keymap: Add before defaults (takes priority)
     # Syntax: on = key sequence, run = action, desc = description
     keymap = {
-      manager.prepend_keymap = [
+      mgr.prepend_keymap = [
         # Quick edit: press 'e' to open file in editor
         { on = [ "e" ]; run = ''shell "$EDITOR $@" --block''; desc = "Edit in editor"; }
 
