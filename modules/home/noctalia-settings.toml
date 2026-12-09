@@ -312,7 +312,7 @@ transition_on_startup = true
 display_mode = "graphic"
 
 [widget.clock]
-format = "{:%a %e %b / %H:%M}"
+format = "{:%a%e %b / %H:%M}"
 
 [widget.cpu]
 capsule = true
