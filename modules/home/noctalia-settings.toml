@@ -1,10 +1,11 @@
 [bar.default]
 center = [ "clock" ]
+compositor_blur = false
 end = [ "battery", "tray" ]
-margin_edge = 0
-margin_ends = 0
+margin_edge = 15
+margin_ends = "42%"
 position = "bottom"
-radius = 0
+radius = 80
 shadow = false
 start = [ "workspaces" ]
 
@@ -218,20 +219,23 @@ enabled = [ "noctalia/screen_recorder" ]
 screen_time_enabled = true
 
     [shell.animation]
-    enabled = true
+    enabled = false
 
     [shell.launcher]
     categories = false
     compact = true
+    layout = "simple"
 
         [shell.launcher.providers.emoji]
         global = false
         prefix = ""
 
     [shell.panel]
-    control_center_position = "center"
+    control_center_placement = "floating"
+    control_center_position = "auto"
     launcher_categories = false
     launcher_compact = true
+    launcher_position = "auto"
 
     [shell.screen_corners]
     enabled = true
@@ -308,7 +312,7 @@ transition_on_startup = true
 display_mode = "graphic"
 
 [widget.clock]
-format = "{:%d %B - %H:%M}"
+format = "{:%a %e %b / %H:%M}"
 
 [widget.cpu]
 capsule = true
