@@ -1,13 +1,13 @@
 [bar.default]
 center = [ "clock" ]
 compositor_blur = false
-end = [ "battery", "tray" ]
+end = [ "tray" ]
 margin_edge = 15
 margin_ends = "42%"
 position = "bottom"
 radius = 80
 shadow = false
-start = [ "workspaces" ]
+start = [ "battery", "notifications" ]
 
 [calendar]
 enabled = true
@@ -312,7 +312,7 @@ transition_on_startup = true
 display_mode = "graphic"
 
 [widget.clock]
-format = "{:%a%e %b / %H:%M}"
+format = "{:%a %e %b / %H:%M}"
 
 [widget.cpu]
 capsule = true
@@ -323,7 +323,7 @@ stat = "ram_used"
 display = "graph"
 
 [widget.notifications]
-hide_when_no_unread = true
+hide_when_no_unread = false
 
 [widget.recorder]
 type = "noctalia/screen_recorder:recorder"
