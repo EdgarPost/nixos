@@ -570,7 +570,7 @@ in
         hl.bind(hyper .. " + S", hl.dsp.exec_cmd(focus_or_launch("Slack", "slack")))
         hl.bind(hyper .. " + T", hl.dsp.exec_cmd(focus_or_launch("com.mitchellh.ghostty", terminal)))
         hl.bind(hyper .. " + V", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
-        hl.bind(hyper .. " + Y", hl.dsp.exec_cmd(focus_or_launch("yazi", "ghostty --class=yazi -e yazi")))
+        hl.bind(hyper .. " + E", hl.dsp.exec_cmd(focus_or_launch("dev.noctalia.luciole", "luciole")))
 
         -- Extra app toggles (extend freely: letter = mnemonic, class must match WM_CLASS)
         hl.bind(hyper .. " + O", hl.dsp.exec_cmd(focus_or_launch("obsidian", "obsidian")))

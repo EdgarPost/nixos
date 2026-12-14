@@ -39,7 +39,25 @@ in
     ../modules/home/ghostty.nix # Terminal emulator
     ../modules/home/audio.nix # Audio profile switching
     ../modules/home/roon-client.nix # Roon GUI via Wine (x86_64 only)
+    ../modules/home/luciole.nix # File manager + Open/Save dialogs
   ];
+
+  # ==========================================================================
+  # MEDIA VIEWERS
+  # ==========================================================================
+  # Zathura: pkgs.zathura ships the mupdf, djvu, ps and comic-book plugins
+  # already (libpdf-mupdf.so), so PDF rendering is mupdf's, not poppler's.
+  programs.zathura.enable = true;
+  catppuccin.zathura.enable = true; # appends `include` of the mocha theme
+
+  # mpv: hwdec defaults to "no", which decodes 4K on the CPU. auto-safe uses
+  # VA-API/VDPAU when the GPU supports the codec and falls back to software.
+  # catppuccin.mpv merges its `include` into this same config attrset.
+  programs.mpv = {
+    enable = true;
+    config.hwdec = "auto-safe";
+  };
+  catppuccin.mpv.enable = true;
 
   # ==========================================================================
   # DESKTOP PACKAGES

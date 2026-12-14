@@ -38,6 +38,11 @@
     pulse.enable = true; # PulseAudio compatibility layer
   };
 
+  # GVfs: Trash, mounted volumes and remote folders (sftp://, smb://, WebDAV).
+  # Luciole (and any GIO app) refuses those locations without the daemons; the
+  # package alone does not enable them. D-Bus-activated, nothing idle-resident.
+  services.gvfs.enable = true;
+
   # UPower battery daemon
   # Required for Noctalia's battery indicator. Enabling the service installs
   # the package and auto-starts the daemon (no separate package needed).

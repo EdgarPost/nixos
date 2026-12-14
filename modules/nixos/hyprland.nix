@@ -14,7 +14,7 @@
 #
 # ============================================================================
 
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
 {
   # Enable Hyprland Wayland compositor
@@ -45,17 +45,37 @@
     # the user-units builder fails with "ln: File exists".
     extraPortals = [
       pkgs.xdg-desktop-portal-gtk
+      # Luciole's FileChooser backend. The package carries
+      # share/xdg-desktop-portal/portals/luciole.portal plus its D-Bus
+      # service, so listing it here IS the registration.
+      inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
+    # `common` writes portals.conf, `hyprland` writes hyprland-portals.conf.
+    # A desktop-specific file wins over the generic one, and we cannot be sure
+    # which XDG_CURRENT_DESKTOP the session reports, so both carry the routing.
     config = {
-      common.default = [
-        "hyprland"
-        "gtk"
-      ];
-      # Explicitly route screen sharing to Hyprland portal
-      hyprland.default = [
-        "hyprland"
-        "gtk"
-      ];
+      common = {
+        default = [
+          "hyprland"
+          "gtk"
+        ];
+        "org.freedesktop.impl.portal.FileChooser" = [
+          "luciole"
+          "gtk"
+        ];
+      };
+      hyprland = {
+        # Explicitly route screen sharing to Hyprland portal
+        default = [
+          "hyprland"
+          "gtk"
+        ];
+        # Open/Save dialogs: Luciole, falling back to the GTK chooser
+        "org.freedesktop.impl.portal.FileChooser" = [
+          "luciole"
+          "gtk"
+        ];
+      };
     };
   };
 
