@@ -76,6 +76,12 @@
       url = "github:EdgarPost/roon-cli";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Luciole - Wayland file manager + FileChooser portal (Noctalia project)
+    # No `nixpkgs.follows` on purpose: the flake pins the nixpkgs its binaries
+    # were built against, so Noctalia's Cachix cache (cachix-noctalia.nix) is a
+    # hit instead of a local C++ build.
+    luciole.url = "github:noctalia-dev/luciole";
   };
 
   # ==========================================================================
