@@ -7,7 +7,7 @@ margin_ends = "42%"
 position = "bottom"
 radius = 80
 shadow = false
-start = [ "battery", "notifications" ]
+start = [ "workspaces" ]
 
 [calendar]
 enabled = true
@@ -82,9 +82,9 @@ address = ""
 auto_locate = true
 
 [lockscreen_widgets]
-enabled = true
+enabled = false
 schema_version = 2
-widget_order = [ "lockscreen-login-box@FALLBACK", "lockscreen-login-box@DP-5", "lockscreen-login-box@DP-4" ]
+widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-4" ]
 
     [lockscreen_widgets.grid]
     cell_size = 16
@@ -93,12 +93,12 @@ widget_order = [ "lockscreen-login-box@FALLBACK", "lockscreen-login-box@DP-5", "
 
     [lockscreen_widgets.widget."lockscreen-login-box@DP-4"]
     box_height = 196.0
-    box_width = 720.0
-    cx = 2048.0
+    box_width = 810.0
+    cx = 1536.0
     cy = 1605.0
     output = "DP-4"
     placement_height = 1728.0
-    placement_width = 4096.0
+    placement_width = 3072.0
     rotation = 0.0
     type = "login_box"
 
@@ -219,7 +219,7 @@ enabled = [ "noctalia/screen_recorder" ]
 screen_time_enabled = true
 
     [shell.animation]
-    enabled = false
+    enabled = true
 
     [shell.launcher]
     categories = false
@@ -280,7 +280,7 @@ builtin = "Catppuccin"
 community_palette = "Oxocarbon"
 mode = "dark"
 source = "builtin"
-wallpaper_scheme = "m3-content"
+wallpaper_scheme = "m3-fruit-salad"
 
     [theme.templates]
     builtin_ids = [ "ghostty", "hyprland" ]
@@ -297,13 +297,13 @@ transition_on_startup = true
     enabled = false
 
     [wallpaper.default]
-    path = "/home/edgar/Documents/Wallpapers Elden Ring/tZuH5Zs.jpeg"
+    path = "/home/edgar/.wallpapers/tropic_island_night.jpg"
 
     [wallpaper.last]
-    path = "/home/edgar/Documents/Wallpapers Elden Ring/tZuH5Zs.jpeg"
+    path = "/home/edgar/.wallpapers/tropic_island_night.jpg"
 
     [wallpaper.monitors.DP-4]
-    path = "/home/edgar/Documents/Wallpapers Elden Ring/tZuH5Zs.jpeg"
+    path = "/home/edgar/.wallpapers/tropic_island_night.jpg"
 
     [wallpaper.monitors.eDP-1]
     path = "/home/edgar/.wallpapers/tropic_island_night.jpg"
