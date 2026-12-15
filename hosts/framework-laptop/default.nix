@@ -118,7 +118,7 @@
   # Revert to default: systemctl stop fw-fanctrl
   hardware.fw-fanctrl = {
     enable = true;
-    config = {
+    settings = {
       defaultStrategy = "smooth";
       strategies = {
         smooth = {
