@@ -126,7 +126,11 @@ in
   # meeting. Unset means meeting links stay in the browser (web Teams).
   xdg.mimeApps = {
     enable = true;
-    defaultApplications = { };
+    # Without this, application/pdf falls through to the first desktop file
+    # that claims it (LibreOffice Draw) rather than to a reader.
+    defaultApplications = {
+      "application/pdf" = "org.pwmt.zathura-pdf-mupdf.desktop";
+    };
   };
 
   # ==========================================================================
