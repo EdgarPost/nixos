@@ -83,6 +83,9 @@ in
       # Browser from flake input
       # ${stdenv.hostPlatform.system} resolves to "x86_64-linux" or "aarch64-linux"
       inputs.zen-browser.packages.${stdenv.hostPlatform.system}.default
+
+      # Hermes Desktop (Electron client; the agent itself runs on the VPS)
+      inputs.hermes-agent.packages.${stdenv.hostPlatform.system}.desktop
     ]
     ++ lib.optionals (stdenv.hostPlatform.system == "x86_64-linux") [
       figma-linux # Unofficial Figma desktop client

@@ -82,6 +82,9 @@
     # were built against, so Noctalia's Cachix cache (cachix-noctalia.nix) is a
     # hit instead of a local C++ build.
     luciole.url = "github:noctalia-dev/luciole";
+
+    # Hermes Agent - desktop client (Electron) for the agent running on the VPS
+    hermes-agent.url = "github:NousResearch/hermes-agent";
   };
 
   # ==========================================================================
