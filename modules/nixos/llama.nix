@@ -2,39 +2,9 @@
 
 let
   modelDir = "/var/lib/llama-models";
-  # Qwen4 needs upstream llama.cpp >= b12973 (PR ggml-org/llama.cpp#33626);
-  # nixpkgs pins 0.9.0/b12110 and even nixpkgs master only has 1.1.1/b12977.
-  # b13009 additionally carries the qwen4exp MTP fixes (#33702, #33778):
-  # without them the draft head gets the wrong hidden width, so
-  # --spec-type draft-mtp drafts junk and costs more than it saves.
-  # npmRoot/npmDepsHash track nixpkgs master's 1.1.1 — the ui/apps/chat
-  # lock file is byte-identical at b13009. doCheck off: nixpkgs' 0.9.0
-  # checkFlags predate the 1.1.x tests (test-kv-cache-scales, test-mtmd-impl).
-  llama-cpp = (pkgs.llama-cpp.override { vulkanSupport = true; }).overrideAttrs (old: {
-    version = "b13009";
-    # nixpkgs hardcodes LLAMA_BUILD_NUMBER/COMMIT in a let binding, so without
-    # this the binary reports build 12110 and /props lies about the pin.
-    # The web UI bundle keeps the stale number (cosmetic, unused here).
-    cmakeFlags = map (
-      f:
-      if f == "-DLLAMA_BUILD_NUMBER:STRING=12110" then
-        "-DLLAMA_BUILD_NUMBER:STRING=13009"
-      else if f == "-DLLAMA_BUILD_COMMIT:STRING=cd959ba" then
-        "-DLLAMA_BUILD_COMMIT:STRING=04b24aa"
-      else
-        f
-    ) old.cmakeFlags;
-    src = pkgs.fetchFromGitHub {
-      owner = "ggml-org";
-      repo = "llama.cpp";
-      # tag b13009 (2026-12-05)
-      rev = "04b24aa534b51bb268162bf5e80bc9c81a3a5dbe";
-      hash = "sha256-1Ppg05f6r9R+ax/sx6H6tvidcWpmPcaN8R2NO2oxylk=";
-    };
-    npmRoot = "ui/apps/chat";
-    npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
-    doCheck = false;
-  });
+  # nixpkgs' llama-cpp is 1.2.0/b13368, past the qwen4 (>= b12973) and
+  # qwen4exp MTP fixes (#33702, #33778) the old b13009 pin carried.
+  llama-cpp = pkgs.llama-cpp.override { vulkanSupport = true; };
 
   mkLlamaService =
     {

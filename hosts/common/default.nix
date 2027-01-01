@@ -140,6 +140,10 @@ in
   # Explicit firewall enable (NixOS default, but explicit is better)
   networking.firewall.enable = true;
 
+  # Expo/Metro bundler (8081), so a phone on the LAN can load the dev build.
+  # Over Tailscale this is not needed: tailscale0 is trusted.
+  networking.firewall.allowedTCPPorts = [ 8081 ];
+
   # ==========================================================================
   # SYSTEM PACKAGES
   # ==========================================================================
