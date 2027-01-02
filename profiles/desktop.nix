@@ -73,6 +73,7 @@ in
     [
       impala # WiFi management TUI
       herdr-desktop # Terminal/agent desktop app (the `herdr` TUI in dev.nix is separate)
+      herdr-core # Runtime the Herdr phone app connects to over SSH (`hc`)
       bitwarden-desktop # Password manager (Vaultwarden client; SSH agent later)
       signal-desktop # Encrypted messaging
       libreoffice # Office suite (Word/Excel/PowerPoint)
