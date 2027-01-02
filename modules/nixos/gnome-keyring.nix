@@ -20,10 +20,6 @@
 #     security.pam.services.greetd.enableGnomeKeyring = true (below).
 #   - The daemon itself starts via D-Bus activation on first use.
 #
-# 1PASSWORD NOTE:
-# 1Password is used for vault/SSH secrets but is NOT a Secret Service
-# provider here, so it does not cover this need.
-#
 # ============================================================================
 
 { config, pkgs, ... }:

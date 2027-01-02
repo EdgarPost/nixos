@@ -10,12 +10,12 @@
 #   gardenctl   - CLI for targeting and managing Gardener resources
 #   gardenlogin - kubectl credential plugin for shoot cluster auth
 #
-# SETUP (1Password - portable across machines):
+# SETUP (Bitwarden - portable across machines):
 #   1. In Gardener dashboard:
 #      - Account page → Download garden kubeconfig
 #      - Select shoot → Download shoot kubeconfig
 #
-#   2. Create 1Password item (Pilosa/Gardener-Leafcloud) with fields:
+#   2. Create a Bitwarden item "Gardener-Leafcloud" with custom fields:
 #      - garden_identity: leafcloud-production
 #      - garden_kubeconfig: (paste garden kubeconfig YAML)
 #      - shoot_kubeconfig: (paste shoot kubeconfig YAML)
@@ -122,27 +122,36 @@ in
     # Shell aliases for quick access
     shellAliases.g8r = "gardenctl";
 
-    # Fish functions for Gardener login via 1Password
+    # Fish functions for Gardener login via Bitwarden
     interactiveShellInit = ''
-      function gardener-login --description "Setup Gardener access from 1Password"
-          # 1Password item reference
-          set -l op_item "op://Pilosa/Gardener-Leafcloud"
+      function gardener-login --description "Setup Gardener access from Bitwarden"
+          set -l item "Gardener-Leafcloud"
+          set -l jq ${pkgs.jq}/bin/jq
 
           # Ensure directories exist
           mkdir -p $HOME/.kube
           chmod 700 $HOME/.kube
           mkdir -p $HOME/.garden
 
-          echo "Loading Gardener config from 1Password..."
+          # Prompts go to stderr, so --raw captures only the session key.
+          set -l session (bw unlock --raw)
+          or begin; echo "bw unlock failed"; return 1; end
 
-          # Read config values from 1Password
-          set -l garden_identity (op read "$op_item/garden_identity")
-          or begin; echo "Failed to read garden_identity"; return 1; end
+          echo "Loading Gardener config from Bitwarden..."
+
+          set -l json (bw get item "$item" --session "$session")
+          or begin; echo "Failed to read item $item from Bitwarden"; return 1; end
+
+          set -l garden_identity (echo "$json" | $jq -r '.fields[]?|select(.name=="garden_identity").value')
+          test -n "$garden_identity"; or begin; echo "garden_identity missing from Bitwarden item $item"; return 1; end
+
+          # Kubeconfigs are multi-line, so jq writes them straight to the file
+          # (a fish command substitution would split them per line).
 
           # Save garden kubeconfig (needed by gardenlogin for auth)
           set -l garden_kubeconfig_path "$HOME/.kube/garden-$garden_identity.yaml"
-          op read "$op_item/garden_kubeconfig" > $garden_kubeconfig_path
-          or begin; echo "Failed to read garden_kubeconfig"; return 1; end
+          echo "$json" | $jq -jr '.fields[]?|select(.name=="garden_kubeconfig").value' > $garden_kubeconfig_path
+          test -s $garden_kubeconfig_path; or begin; echo "garden_kubeconfig missing from Bitwarden item $item"; return 1; end
           chmod 600 $garden_kubeconfig_path
 
           # Create gardenctl/gardenlogin config pointing to garden kubeconfig
@@ -152,8 +161,8 @@ in
 
           # Save shoot kubeconfig
           set -l shoot_kubeconfig_path "$HOME/.kube/gardener-shoot.yaml"
-          op read "$op_item/shoot_kubeconfig" > $shoot_kubeconfig_path
-          or begin; echo "Failed to read shoot_kubeconfig"; return 1; end
+          echo "$json" | $jq -jr '.fields[]?|select(.name=="shoot_kubeconfig").value' > $shoot_kubeconfig_path
+          test -s $shoot_kubeconfig_path; or begin; echo "shoot_kubeconfig missing from Bitwarden item $item"; return 1; end
           chmod 600 $shoot_kubeconfig_path
 
           echo ""

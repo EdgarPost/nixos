@@ -6,7 +6,6 @@
 # Import this in host configs that need a GUI (not on headless servers).
 #
 # Provides:
-#   - 1Password GUI with polkit integration
 #   - Hyprland compositor (system-level: portals, fonts, packages)
 #   - greetd login manager with tuigreet
 #   - gnome-keyring Secret Service (Noctalia clipboard persistence, app tokens)
@@ -19,7 +18,6 @@
 
 {
   imports = [
-    ../../modules/nixos/1password-gui.nix # GUI + polkit
     ../../modules/nixos/hyprland.nix # Desktop compositor
     ../../modules/nixos/greetd.nix # Login manager
     ../../modules/nixos/keyd.nix # Caps Lock → Hyper key

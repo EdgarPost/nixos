@@ -16,10 +16,6 @@
 #   # Or for ARM servers:
 #   nix run home-manager/master -- switch --flake .#edgar@server-arm
 #
-# 1PASSWORD:
-#   Set OP_SERVICE_ACCOUNT_TOKEN env var for op CLI access
-#   Service account needs access to Pilosa vault
-#
 # ============================================================================
 
 { pkgs, user, ... }:
@@ -36,7 +32,6 @@
   # Essential CLI tools not available on non-NixOS servers
   # (On NixOS hosts these are in environment.systemPackages)
   home.packages = with pkgs; [
-    _1password-cli   # Authenticate via OP_SERVICE_ACCOUNT_TOKEN env var
     htop             # Process monitor
     ripgrep          # Fast grep
     fd               # Fast find

@@ -15,12 +15,10 @@
 #   and belongs in sops-nix/agenix instead.
 #
 # SECRET INJECTION
-#   The `op read op://Vault/Item/field` calls that used to live in shell init
-#   are not replaceable one-for-one: `bw` wants an interactive unlock. For
-#   interactive shells `rbw` (same API, pinentry-backed, caches the session) is
-#   the intended replacement once its base_url is configured; machine-owned
-#   secrets go to sops-nix/agenix. Until that is wired up, `_1password-cli`
-#   remains in the per-user packages.
+#   Interactive shells use the official `bw` CLI: `bw unlock --raw` returns a
+#   session key per invocation (no cached agent), which the caller passes to
+#   `bw get ... --session`. See modules/home/openstack.nix. Machine-owned
+#   secrets go to sops-nix/agenix.
 #
 # SSH AGENT
 #   The desktop app exposes ~/.bitwarden-ssh-agent.sock once Settings -> SSH

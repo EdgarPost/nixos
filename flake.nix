@@ -60,7 +60,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Secrets management alternative (commented out, using 1Password instead)
+    # Secrets management (commented out: vault secrets come from Bitwarden)
     # SOPS-nix encrypts secrets in git, decrypts at build time
     # sops-nix = {
     #   url = "github:Mic92/sops-nix";
@@ -232,8 +232,6 @@
       # ========================================================================
       # Use on Ubuntu, Debian, or any Linux with Nix installed.
       # Apply with: nix run home-manager/master -- switch --flake .#edgar@server
-      #
-      # 1PASSWORD: Set OP_SERVICE_ACCOUNT_TOKEN env var for op CLI access
       homeConfigurations = {
         # x86_64 servers (most cloud providers: AWS, GCP, Azure, etc.)
         "edgar@server" = home-manager.lib.homeManagerConfiguration {

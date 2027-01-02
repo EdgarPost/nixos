@@ -7,7 +7,7 @@
 #   desktop.nix - hyprland, ghostty, noctalia, audio, workspaces, font, cursor
 #   dev.nix     - nvim, tmux, atuin, direnv, yazi, zoxide, ghq, k8s, etc.
 #
-# Plus Edgar-specific config: git (1Password SSH agent, SSH URLs), SSH, roon-cli
+# Plus Edgar-specific config: git (Bitwarden SSH agent, SSH URLs), SSH, roon-cli
 #
 # ============================================================================
 
@@ -45,8 +45,8 @@
       push.autoSetupRemote = true;
       pull.rebase = true;
 
-      # Commit signing disabled (no local key files with 1Password SSH agent)
-      # To enable: export public key from 1Password and configure signing
+      # Commit signing disabled (no local key files with Bitwarden SSH agent)
+      # To enable: export public key from Bitwarden and configure signing
       commit.gpgSign = false;
 
       # Use SSH instead of HTTPS for common hosts
